@@ -130,14 +130,41 @@
 
     if (!status) return valid;
     status.classList.toggle("is-error", !valid);
-    status.textContent = valid ? "Thank you." : "Please complete the required fields.";
+    status.textContent = valid ? "" : "Please complete the required fields.";
     return valid;
   }
 
   document.querySelectorAll(".js-contact-form").forEach((form) => {
-    form.addEventListener("submit", (event) => {
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      if (validateForm(form)) form.reset();
+      if (!validateForm(form)) return;
+
+      const status = form.querySelector(".form-status");
+      if (status) {
+        status.classList.remove("is-error");
+        status.textContent = "Sending...";
+      }
+
+      try {
+        const formData = Object.fromEntries(new FormData(form).entries());
+        const response = await fetch(form.action, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json"
+          },
+          body: JSON.stringify(formData)
+        });
+
+        if (!response.ok) throw new Error("Form submission failed");
+        form.reset();
+        if (status) status.textContent = "Thank you.";
+      } catch {
+        if (status) {
+          status.classList.add("is-error");
+          status.textContent = "We could not send your message. Please try again.";
+        }
+      }
     });
 
     form.addEventListener("input", (event) => {
