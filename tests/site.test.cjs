@@ -40,3 +40,21 @@ test('canvas pauses off-screen and in hidden tabs; resumes on return',()=>{const
 test('reduced motion does not start canvas',()=>{const t=setup('index',{canvas:true,reduced:true});assert.equal(t.observers.some(o=>o.node?.hasAttribute('data-particle-canvas')),false);assert.equal(t.frames.size,0);t.dom.window.close();});
 test('CNAME and responsive image budgets',()=>{assert.equal(fs.readFileSync(path.join(root,'CNAME'),'utf8').trim(),'viveson.in');for(const width of [640,1024,1672])assert.ok(fs.statSync(path.join(root,`assets/viveson-hero-${width}.webp`)).size<130000);});
 test('generated navigation and footer stay consistent',()=>{require('node:child_process').execFileSync(process.execPath,[path.join(root,'scripts/layout.cjs'),'--check']);});
+test('all seven forms offer the direct-email fallback without changing FormSubmit',()=>{
+  let count=0;
+  for(const page of pages){
+    const {w,dom}=setup(page);
+    for(const form of w.document.forms){
+      const link=form.querySelector('a.email-fallback');
+      assert.ok(link,`${page}: fallback missing`);
+      assert.equal(link.textContent,'Email us directly');
+      assert.equal(link.getAttribute('href'),'mailto:wilson@viveson.in');
+      assert.equal(link.hasAttribute('target'),false);
+      assert.equal(form.action,'https://formsubmit.co/wilson@viveson.in');
+      assert.equal(form.elements._captcha.value,'true');
+      count++;
+    }
+    dom.window.close();
+  }
+  assert.equal(count,7);
+});

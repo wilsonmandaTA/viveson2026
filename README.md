@@ -23,6 +23,10 @@ navigation; repeated clicks are blocked; returning with Back restores the button
 Native browser validation works without JavaScript. Client-side checks are usability
 features, not a replacement for provider-side spam protection and validation.
 
+Every form includes an "Email us directly" fallback pointing to
+`mailto:wilson@viveson.in`. It opens the visitor's configured email application;
+the visitor still needs to send the email. It does not submit or clear the form.
+
 The recipient must activate FormSubmit for `wilson@viveson.in`. Inbox receipt must
 be checked separately from browser completion. Do not submit real personal data in
 automated tests. Test fixture messages are used only in local simulated tests.
@@ -39,6 +43,9 @@ HSTS, `X-Content-Type-Options: nosniff`, and framing protection (`frame-ancestor
 in a CSP response header, optionally `X-Frame-Options: DENY`) remain hosting tasks.
 These cannot be replaced by meta tags or an inert `_headers` file on GitHub Pages.
 Configure a reverse proxy/CDN with those headers if full header hardening is needed.
+An optional, tested Cloudflare Worker configuration is prepared in
+`infra/security-headers/`; it is not active until the DNS/CDN prerequisites and
+deployment steps in that directory are completed.
 Keep HTTPS enforced in GitHub Pages settings. No DNS/CDN changes are made by this repo.
 
 ## Images and animation

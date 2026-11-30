@@ -1,0 +1,9 @@
+{
+  "name": "viveson-security-headers",
+  "main": "worker.mjs",
+  "compatibility_date": "2025-01-01",
+  "workers_dev": false,
+  "routes": [
+    {"pattern": "viveson.in/*", "zone_name": "viveson.in"}
+  ]
+}
