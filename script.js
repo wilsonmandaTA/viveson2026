@@ -4,14 +4,35 @@
   const menuToggle = document.querySelector("[data-menu-toggle]");
   const mobileMenu = document.querySelector("[data-mobile-menu]");
   let lastScroll = window.scrollY;
+  let restoreMenuFocus = null;
+  const background = [document.querySelector("main"), document.querySelector("footer"),
+    ...document.querySelectorAll(".desktop-nav, .brand, .social-links")].filter(Boolean);
 
   function setMenu(open) {
     if (!menuToggle || !mobileMenu) return;
+    const wasOpen = menuToggle.getAttribute("aria-expanded") === "true";
+    if (open === wasOpen) return;
+    if (open) restoreMenuFocus = document.activeElement;
     document.body.classList.toggle("menu-open", open);
     mobileMenu.classList.toggle("is-open", open);
     mobileMenu.setAttribute("aria-hidden", String(!open));
     menuToggle.setAttribute("aria-expanded", String(open));
     menuToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    mobileMenu.inert = !open;
+    background.forEach((node) => { node.inert = open; });
+    if (open) {
+      header?.classList.remove("header-hidden");
+      // Wait for the overlay to become visible before moving keyboard focus.
+      setTimeout(() => {
+        if (menuToggle.getAttribute("aria-expanded") === "true") mobileMenu.querySelector("a[href]")?.focus();
+      }, 300);
+    } else {
+      const target = window.matchMedia("(min-width: 1061px)").matches
+        ? document.querySelector(".desktop-nav a[href]") || menuToggle
+        : restoreMenuFocus instanceof HTMLElement && restoreMenuFocus.isConnected
+        ? restoreMenuFocus : menuToggle;
+      target.focus();
+    }
   }
 
   if (menuToggle && mobileMenu) {
@@ -27,7 +48,20 @@
     });
 
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") setMenu(false);
+      if (menuToggle.getAttribute("aria-expanded") !== "true") return;
+      if (event.key === "Escape") { event.preventDefault(); setMenu(false); }
+      if (event.key === "Tab") {
+        const links = Array.from(mobileMenu.querySelectorAll("a[href]"));
+        const allowed = [menuToggle, ...links];
+        const index = allowed.indexOf(document.activeElement);
+        const next = event.shiftKey ? (index <= 0 ? allowed.length - 1 : index - 1)
+          : (index + 1) % allowed.length;
+        event.preventDefault();
+        allowed[next].focus();
+      }
+    });
+    window.matchMedia("(min-width: 1061px)").addEventListener("change", (event) => {
+      if (event.matches) setMenu(false);
     });
   }
 
@@ -56,6 +90,7 @@
   });
 
   const reveals = document.querySelectorAll(".reveal");
+  document.documentElement.classList.add("js");
   if ("IntersectionObserver" in window) {
     const revealObserver = new IntersectionObserver(
       (entries) => {
@@ -120,11 +155,14 @@
     fields.forEach((field) => {
       field.classList.remove("is-invalid");
       const requiredEmpty = field.hasAttribute("required") && !field.value.trim();
-      const emailInvalid = field.type === "email" && field.value.trim() && !field.validity.valid;
+      const fieldInvalid = !field.validity.valid;
 
-      if (requiredEmpty || emailInvalid) {
+      if (requiredEmpty || fieldInvalid) {
         valid = false;
         field.classList.add("is-invalid");
+        field.setAttribute("aria-invalid", "true");
+      } else {
+        field.removeAttribute("aria-invalid");
       }
     });
 
@@ -135,41 +173,41 @@
   }
 
   document.querySelectorAll(".js-contact-form").forEach((form) => {
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      if (!validateForm(form)) return;
-
+    let pending = false;
+    const button = form.querySelector('button[type="submit"]');
+    const originalLabel = button?.textContent;
+    function restoreForm() {
+      pending = false;
+      form.removeAttribute("aria-busy");
+      if (button) { button.disabled = false; button.textContent = originalLabel; }
+      const status = form.querySelector(".form-status");
+      if (status) status.textContent = "";
+    }
+    window.addEventListener("pageshow", restoreForm);
+    form.addEventListener("submit", (event) => {
+      if (pending) { event.preventDefault(); return; }
+      if (!validateForm(form)) {
+        event.preventDefault();
+        form.querySelector(".is-invalid")?.focus();
+        return;
+      }
+      if (form.elements.namedItem("_honey")?.value) { event.preventDefault(); return; }
+      // Let the browser POST to FormSubmit so its server can perform CAPTCHA
+      // verification. Only the provider decides whether a submission succeeded.
+      pending = true;
+      form.setAttribute("aria-busy", "true");
+      if (button) { button.disabled = true; button.textContent = "Opening verification…"; }
       const status = form.querySelector(".form-status");
       if (status) {
         status.classList.remove("is-error");
-        status.textContent = "Sending...";
-      }
-
-      try {
-        const formData = Object.fromEntries(new FormData(form).entries());
-        const response = await fetch(form.action, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json"
-          },
-          body: JSON.stringify(formData)
-        });
-
-        if (!response.ok) throw new Error("Form submission failed");
-        form.reset();
-        if (status) status.textContent = "Thank you.";
-      } catch {
-        if (status) {
-          status.classList.add("is-error");
-          status.textContent = "We could not send your message. Please try again.";
-        }
+        status.textContent = "Continue on the verification page to send your message.";
       }
     });
 
     form.addEventListener("input", (event) => {
       if (event.target instanceof HTMLElement) {
         event.target.classList.remove("is-invalid");
+        event.target.removeAttribute("aria-invalid");
       }
     });
   });
@@ -200,6 +238,8 @@
     let width = 0;
     let height = 0;
     let animationFrame = 0;
+    let visible = false;
+    let lastFrameTime = 0;
 
     function resizeCanvas() {
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -212,7 +252,7 @@
       canvas.style.height = `${height}px`;
       if (context) context.setTransform(ratio, 0, 0, ratio, 0, 0);
 
-      const targetCount = Math.min(92, Math.max(42, Math.floor(width / 18)));
+      const targetCount = width < 780 ? 20 : Math.min(48, Math.max(24, Math.floor(width / 30)));
       particles.length = 0;
       for (let index = 0; index < targetCount; index += 1) {
         particles.push({
@@ -226,14 +266,18 @@
       }
     }
 
-    function draw() {
-      if (!context) return;
+    function draw(now) {
+      if (!context || !visible || document.hidden) { animationFrame = 0; return; }
+      animationFrame = requestAnimationFrame(draw);
+      if (now - lastFrameTime < 1000 / 30) return;
+      const step = Math.min((now - lastFrameTime) / (1000 / 60), 3);
+      lastFrameTime = now;
       context.clearRect(0, 0, width, height);
 
       for (let i = 0; i < particles.length; i += 1) {
         const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
+        p.x += p.vx * step;
+        p.y += p.vy * step;
 
         if (p.x < 0 || p.x > width) p.vx *= -1;
         if (p.y < 0 || p.y > height) p.vy *= -1;
@@ -247,8 +291,9 @@
           const q = particles[j];
           const dx = p.x - q.x;
           const dy = p.y - q.y;
-          const distance = Math.hypot(dx, dy);
-          if (distance < 120) {
+          const distanceSquared = dx * dx + dy * dy;
+          if (distanceSquared < 14400) {
+            const distance = Math.sqrt(distanceSquared);
             context.beginPath();
             context.moveTo(p.x, p.y);
             context.lineTo(q.x, q.y);
@@ -259,12 +304,27 @@
         }
       }
 
-      animationFrame = requestAnimationFrame(draw);
     }
 
+    function syncAnimation() {
+      if (visible && !document.hidden && context) {
+        if (!animationFrame) { lastFrameTime = performance.now(); animationFrame = requestAnimationFrame(draw); }
+      } else {
+        cancelAnimationFrame(animationFrame);
+        animationFrame = 0;
+      }
+    }
     resizeCanvas();
-    draw();
+    if ("IntersectionObserver" in window) {
+      const canvasObserver = new IntersectionObserver((entries) => {
+        visible = entries.some((entry) => entry.isIntersecting);
+        syncAnimation();
+      });
+      canvasObserver.observe(canvas);
+    } else { visible = true; syncAnimation(); }
+    document.addEventListener("visibilitychange", syncAnimation);
     window.addEventListener("resize", resizeCanvas, { passive: true });
-    window.addEventListener("pagehide", () => cancelAnimationFrame(animationFrame));
+    window.addEventListener("pagehide", () => { cancelAnimationFrame(animationFrame); animationFrame = 0; });
+    window.addEventListener("pageshow", syncAnimation);
   }
 })();

@@ -900,7 +900,7 @@ h3 {
     radial-gradient(circle at 18% 42%, rgba(50, 168, 255, 0.24), transparent 24rem),
     radial-gradient(circle at 82% 20%, rgba(123, 246, 255, 0.12), transparent 23rem),
     linear-gradient(135deg, rgba(6, 20, 34, 0.98), rgba(2, 5, 10, 0.86)),
-    url("assets/viveson-hero.png");
+    url("assets/viveson-hero-1672.webp");
   background-size: cover;
   background-position: center;
 }
@@ -1395,6 +1395,7 @@ textarea.is-invalid {
 }
 
 @media (max-width: 780px) {
+  .page-hero-bg { background-image: linear-gradient(135deg, rgba(6, 20, 34, 0.98), rgba(2, 5, 10, 0.86)), url("assets/viveson-hero-640.webp"); }
   :root {
     --header-h: 68px;
   }
@@ -1578,7 +1579,7 @@ textarea.is-invalid {
     transition-duration: 0.001ms !important;
   }
 
-  .reveal {
+  .js .reveal {
     opacity: 1;
     transform: none;
   }
@@ -1586,4 +1587,14 @@ textarea.is-invalid {
   .hero-canvas {
     display: none;
   }
+}
+
+.form-honeypot { display: none; }
+.form-help { margin: 0; font-size: 0.8rem; }
+button:disabled { opacity: 0.65; cursor: wait; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+@media (scripting: none) {
+  .menu-toggle { display: none; }
+  .desktop-nav { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .header-shell { grid-template-columns: 1fr auto; }
 }

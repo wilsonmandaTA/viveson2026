@@ -2,6 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'none'; form-action https://formsubmit.co; base-uri 'none'; object-src 'none'; upgrade-insecure-requests" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
@@ -9,16 +11,13 @@
     />
     <title>Services | VIVESON</title>
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=1" />
-    <script>
-      document.documentElement.classList.add("js");
-    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=2" />
   </head>
   <body data-page="services">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -32,17 +31,26 @@
           <a href="blog.html">Insights</a>
           <a href="contact.html">Contact</a>
         </nav>
+
         <a class="brand" href="index.html" aria-label="VIVESON home">VIVESON</a>
+
         <div class="header-actions">
           <div class="social-links" aria-label="Social links">
-            <a href="https://www.linkedin.com/company/viveson/?viewAsMember=true" aria-label="LinkedIn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7.2 8.7v9.1M7.2 6.2h.1M11 17.8v-5.2c0-1.7 1.1-3 2.8-3s2.9 1.3 2.9 3v5.2M3.8 3.8h16.4v16.4H3.8z" /></svg></a>
+            <a href="https://www.linkedin.com/company/viveson/?viewAsMember=true" aria-label="LinkedIn">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M7.2 8.7v9.1M7.2 6.2h.1M11 17.8v-5.2c0-1.7 1.1-3 2.8-3s2.9 1.3 2.9 3v5.2M3.8 3.8h16.4v16.4H3.8z" />
+              </svg>
+            </a>
           </div>
-          <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" data-menu-toggle><span></span><span></span></button>
+          <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" data-menu-toggle aria-controls="mobile-menu">
+            <span></span>
+            <span></span>
+          </button>
         </div>
       </div>
     </header>
 
-    <div class="mobile-menu" data-mobile-menu aria-hidden="true">
+    <div class="mobile-menu" id="mobile-menu" data-mobile-menu aria-hidden="true" inert>
       <nav aria-label="Mobile navigation">
         <a href="about.html">About</a>
         <a href="services.html" aria-current="page">Services</a>
@@ -50,7 +58,9 @@
         <a href="blog.html">Insights</a>
         <a href="contact.html">Contact</a>
       </nav>
-      <div class="mobile-social" aria-label="Social links"><a href="https://www.linkedin.com/company/viveson/?viewAsMember=true">LinkedIn</a></div>
+      <div class="mobile-social" aria-label="Social links">
+        <a href="https://www.linkedin.com/company/viveson/?viewAsMember=true">LinkedIn</a>
+      </div>
     </div>
 
     <main id="main">
@@ -162,17 +172,25 @@
           <a class="footer-brand" href="index.html">VIVESON</a>
           <p>Future-ready digital and business solutions for teams ready to grow with clarity.</p>
         </div>
-        <form class="footer-form js-contact-form" action="https://formsubmit.co/ajax/wilson@viveson.in" method="POST" novalidate>
-          <input type="hidden" name="_captcha" value="false" />
+        <form class="footer-form js-contact-form" action="https://formsubmit.co/wilson@viveson.in" method="POST">
+          <input type="hidden" name="_captcha" value="true" />
+          <label class="form-honeypot" aria-hidden="true">Leave this empty<input type="text" name="_honey" tabindex="-1" autocomplete="off" /></label>
           <input type="hidden" name="_subject" value="New Website Enquiry | VIVESON" />
           <input type="hidden" name="_template" value="table" />
-          <label><span>Email *</span><input type="email" name="email" autocomplete="email" required /></label>
-          <label><span>Message</span><textarea name="message" rows="3"></textarea></label>
+          <label>
+            <span>Email *</span>
+            <input type="email" name="email" maxlength="254" autocomplete="email" required />
+          </label>
+          <label>
+            <span>Message</span>
+            <textarea name="message" maxlength="5000" rows="3"></textarea>
+          </label>
           <button class="button button-primary" type="submit">Submit</button>
           <p class="form-status" role="status" aria-live="polite"></p>
+          <p class="form-help">Submitting opens FormSubmit for spam verification.</p>
         </form>
       </div>
     </footer>
-    <script src="script.js"></script>
+    <script src="script.js?v=2"></script>
   </body>
 </html>
