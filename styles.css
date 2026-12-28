@@ -1614,3 +1614,11 @@ body[data-page="home"] .signal-panel, body[data-page="home"] .commitment-item { 
 body[data-page="home"] a:focus-visible, body[data-page="home"] button:focus-visible { outline: 2px solid #7bf6ff; outline-offset: 4px; }
 body[data-page="home"] .split-copy h2 { max-width: 100%; font-size: clamp(2rem, 3.6vw, 3.8rem); }
 @media (max-width: 520px) { body[data-page="home"] .home-hero h1 { max-width: 100%; font-size: clamp(2.1rem, 9vw, 2.8rem); } }
+/* Glass finish for the home page */
+body[data-page="home"] .site-header { background: linear-gradient(180deg, rgba(29, 58, 76, .76), rgba(3, 12, 22, .78)); border-bottom-color: rgba(180, 230, 250, .25); box-shadow: inset 0 -1px rgba(255, 255, 255, .05), 0 12px 32px rgba(0, 0, 0, .2); -webkit-backdrop-filter: blur(20px) saturate(135%); backdrop-filter: blur(20px) saturate(135%); }
+body[data-page="home"] .hero-metrics, body[data-page="home"] .feature-card, body[data-page="home"] .signal-panel, body[data-page="home"] .commitment-item { background: linear-gradient(145deg, rgba(147, 218, 244, .18), rgba(22, 49, 66, .62) 42%, rgba(4, 16, 29, .78)); border: 1px solid rgba(180, 227, 247, .24); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 1px 0 0 rgba(255, 255, 255, .04), 0 18px 45px rgba(0, 0, 0, .24); -webkit-backdrop-filter: blur(18px) saturate(130%); backdrop-filter: blur(18px) saturate(130%); }
+body[data-page="home"] .hero-metrics div { border-color: rgba(193, 235, 252, .16); }
+body[data-page="home"] .feature-card:hover { border-color: rgba(139, 239, 255, .58); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .23), 0 22px 50px rgba(0, 0, 0, .3), 0 0 28px rgba(63, 194, 233, .1); }
+body[data-page="home"] .feature-card .line-icon { background: linear-gradient(145deg, rgba(171, 241, 255, .22), rgba(47, 146, 180, .10)); border: 1px solid rgba(178, 235, 250, .18); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16); }
+body[data-page="home"] .button-secondary { background: linear-gradient(145deg, rgba(200, 239, 255, .15), rgba(13, 33, 48, .55)); border-color: rgba(190, 232, 249, .3); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 10px 26px rgba(0, 0, 0, .18); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+body[data-page="home"] .button-primary { box-shadow: inset 0 1px 1px rgba(255, 255, 255, .75), 0 14px 35px rgba(50, 168, 255, .25); }
